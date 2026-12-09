@@ -8,9 +8,10 @@ type RecipeCardProps = {
   recipe: Recipe;
   onOpen: (recipe: Recipe) => void;
   onToggleFavorite: (recipeId: string) => void;
+  isAdmin: boolean;
 };
 
-export const RecipeCard = ({ recipe, onOpen, onToggleFavorite }: RecipeCardProps) => {
+export const RecipeCard = ({ recipe, onOpen, onToggleFavorite, isAdmin }: RecipeCardProps) => {
   return (
     <article className="recipe-card">
       <button
@@ -27,14 +28,16 @@ export const RecipeCard = ({ recipe, onOpen, onToggleFavorite }: RecipeCardProps
         />
         <span className="category-tag">{getCategoryLabel(recipe.category)}</span>
       </button>
-      <button
-        className={`favorite-button ${recipe.favorite ? 'is-favorite' : ''}`}
-        onClick={() => onToggleFavorite(recipe.id)}
-        aria-label={recipe.favorite ? 'Pašalinti iš mėgstamiausių' : 'Įtraukti į mėgstamiausius'}
-        title={recipe.favorite ? 'Pašalinti iš mėgstamiausių' : 'Įtraukti į mėgstamiausius'}
-      >
-        <Heart size={18} fill={recipe.favorite ? 'currentColor' : 'none'} />
-      </button>
+      {isAdmin && (
+        <button
+          className={`favorite-button ${recipe.favorite ? 'is-favorite' : ''}`}
+          onClick={() => onToggleFavorite(recipe.id)}
+          aria-label={recipe.favorite ? 'Pašalinti iš mėgstamiausių' : 'Įtraukti į mėgstamiausius'}
+          title={recipe.favorite ? 'Pašalinti iš mėgstamiausių' : 'Įtraukti į mėgstamiausius'}
+        >
+          <Heart size={18} fill={recipe.favorite ? 'currentColor' : 'none'} />
+        </button>
+      )}
       <button className="recipe-card-copy" onClick={() => onOpen(recipe)}>
         <span className="card-meta">
           <Clock3 size={14} /> {recipe.cooking_time} min. <span className="meta-dot">·</span>{' '}

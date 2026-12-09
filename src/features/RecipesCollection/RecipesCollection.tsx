@@ -127,6 +127,7 @@ export const RecipesCollection: React.FC<Props> = ({
               recipe={recipe}
               onOpen={item => setSelectedRecipeId(item.id)}
               onToggleFavorite={toggleFavorite}
+              isAdmin={isAdmin}
             />
           ))}
           {isAdmin && (

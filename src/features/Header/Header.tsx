@@ -6,10 +6,8 @@ import { Brand } from '../../common/Brand/Brand';
 
 interface HeaderProps {
   openAddForm: () => void;
-  setSelectedRecipeId: (value: null | string) => void;
-  setActiveCategory: (value: string) => void;
-  setFavoritesOnly: (value: boolean) => void;
-  setQuery: (value: string) => void;
+  onReset: () => void;
+  onSelectFavorites: (favoritesOnly: boolean) => void;
   favoritesOnly: boolean;
   authLoading: boolean;
   isAdmin: boolean;
@@ -18,10 +16,8 @@ interface HeaderProps {
 
 export const Header = ({
   openAddForm,
-  setSelectedRecipeId,
-  setActiveCategory,
-  setFavoritesOnly,
-  setQuery,
+  onReset,
+  onSelectFavorites,
   favoritesOnly,
   authLoading,
   isAdmin,
@@ -29,60 +25,64 @@ export const Header = ({
 }: HeaderProps) => {
   const [loginOpen, setLoginOpen] = useState(false);
 
-  const reset = () => {
-    setSelectedRecipeId(null);
-    setActiveCategory('All recipes');
-    setFavoritesOnly(false);
-    setQuery('');
-  };
-
   return (
     <>
       <header className="site-header">
-        <Brand reset={reset} />
+        <Brand reset={onReset} />
+        {!authLoading && isAdmin && <span className="admin-status">Administratorius</span>}
+
         <nav className="header-nav" aria-label="Pagrindinė navigacija">
-          <button
-            className={!favoritesOnly ? 'nav-link active' : 'nav-link'}
-            onClick={() => {
-              setFavoritesOnly(false);
-              setSelectedRecipeId(null);
-            }}
-          >
-            Mano kolekcija
-          </button>
-          <button
-            className={favoritesOnly ? 'nav-link active' : 'nav-link'}
-            onClick={() => {
-              setFavoritesOnly(true);
-              setSelectedRecipeId(null);
-            }}
-          >
-            <Heart size={15} /> Mėgstamiausi
-          </button>
+          {!authLoading && isAdmin && (
+            <>
+              <button
+                className={!favoritesOnly ? 'nav-link active' : 'nav-link'}
+                type="button"
+                aria-pressed={!favoritesOnly}
+                onClick={() => onSelectFavorites(false)}
+              >
+                Mano kolekcija
+              </button>
+              <button
+                className={favoritesOnly ? 'nav-link active' : 'nav-link'}
+                type="button"
+                aria-pressed={favoritesOnly}
+                onClick={() => onSelectFavorites(true)}
+              >
+                <Heart size={15} /> Mėgstamiausi
+              </button>
+            </>
+          )}
         </nav>
         <div className="header-actions">
           {!authLoading &&
             (isAdmin ? (
-              <div className="admin-controls">
-                <span className="admin-status">Administratorius</span>
-                <button className="button button-quiet header-auth" onClick={onLogout}>
-                  Atsijungti
+              <>
+                <button
+                  className="button button-primary header-add"
+                  type="button"
+                  onClick={openAddForm}
+                >
+                  <Plus size={17} /> <span>Pridėti receptą</span>
                 </button>
-              </div>
+                <div className="admin-controls">
+                  <button
+                    className="button button-quiet header-auth"
+                    type="button"
+                    onClick={onLogout}
+                  >
+                    Atsijungti
+                  </button>
+                </div>
+              </>
             ) : (
               <button
                 className="button button-quiet header-auth"
+                type="button"
                 onClick={() => setLoginOpen(true)}
               >
                 Admin prisijungimas
               </button>
             ))}
-
-          {isAdmin && (
-            <button className="button button-primary header-add" onClick={openAddForm}>
-              <Plus size={17} /> <span>Pridėti receptą</span>
-            </button>
-          )}
         </div>
       </header>
       {loginOpen && <LoginForm onClose={() => setLoginOpen(false)} />}

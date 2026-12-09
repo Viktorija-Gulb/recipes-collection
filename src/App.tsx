@@ -33,6 +33,18 @@ function App() {
   const { user, loading } = useAuth();
   const admin = isAdmin(user?.id);
 
+  const resetRecipeView = () => {
+    setSelectedRecipeId(null);
+    setActiveCategory('All recipes');
+    setFavoritesOnly(false);
+    setQuery('');
+  };
+
+  const selectFavorites = (favoritesOnly: boolean) => {
+    setFavoritesOnly(favoritesOnly);
+    setSelectedRecipeId(null);
+  };
+
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
 
@@ -105,10 +117,8 @@ function App() {
     <div className="app-shell">
       <Header
         openAddForm={openAddForm}
-        setSelectedRecipeId={setSelectedRecipeId}
-        setActiveCategory={setActiveCategory}
-        setFavoritesOnly={setFavoritesOnly}
-        setQuery={setQuery}
+        onReset={resetRecipeView}
+        onSelectFavorites={selectFavorites}
         favoritesOnly={favoritesOnly}
         authLoading={loading}
         isAdmin={admin}
