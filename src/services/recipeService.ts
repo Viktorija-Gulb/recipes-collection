@@ -24,7 +24,6 @@ export const uploadRecipe = async (recipe: RecipeInput, recipeId?: string) => {
     cooking_time: recipe.cooking_time,
     servings: recipe.servings,
     image_url: recipe.image_url,
-    // updated_at: new Date().toISOString(),
     favorite: recipe.favorite,
   };
 

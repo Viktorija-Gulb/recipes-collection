@@ -15,3 +15,10 @@ export interface Recipe {
 export type RecipeInput = Omit<Recipe, 'id' | 'created_at'>;
 
 export type SortOption = 'newest' | 'quickest' | 'alphabetical';
+
+export interface RecipeFilters {
+  query: string;
+  activeCategory: string;
+  favoritesOnly: boolean;
+  sortBy: SortOption;
+}

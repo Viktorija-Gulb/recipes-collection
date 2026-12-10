@@ -1,14 +1,7 @@
 import { useMemo } from 'react';
-import type { Recipe, SortOption } from '../../types';
+import type { Recipe, RecipeFilters } from '../../types';
 
-type Options = {
-  query: string;
-  activeCategory: string;
-  favoritesOnly: boolean;
-  sortBy: SortOption;
-};
-
-const useFilteredRecipes = (recipes: Recipe[], options: Options) => {
+const useFilteredRecipes = (recipes: Recipe[], options: RecipeFilters) => {
   const { query, activeCategory, favoritesOnly, sortBy } = options;
 
   return useMemo(() => {

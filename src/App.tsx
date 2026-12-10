@@ -5,7 +5,7 @@ import { HeroSection } from './features/HeroSection/HeroSection';
 import { RecipeForm } from './features/RecipeForm/RecipeForm';
 import { RecipeDetail } from './features/RecipeDetail/RecipeDetail';
 import { RecipesCollection } from './features/RecipesCollection/RecipesCollection';
-import type { Recipe, RecipeInput, SortOption } from './types';
+import type { Recipe, RecipeFilters, RecipeInput } from './types';
 import useFilteredRecipes from './features/Hooks/useFilteredRecipes';
 import {
   useDeleteRecipe,
@@ -21,17 +21,37 @@ import { useAuth } from './features/Auth/useAuth';
 
 function App() {
   const { recipes } = useGetRecipes();
-  const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All recipes');
+  const [filters, setFilters] = useState<RecipeFilters>({
+    query: '',
+    activeCategory: 'All recipes',
+    favoritesOnly: false,
+    sortBy: 'newest',
+  });
   const [formOpen, setFormOpen] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const { user, loading } = useAuth();
   const admin = isAdmin(user?.id);
+
+  const resetRecipeView = () => {
+    setSelectedRecipeId(null);
+    setFilters(current => ({
+      ...current,
+      activeCategory: 'All recipes',
+      favoritesOnly: false,
+      query: '',
+    }));
+  };
+
+  const selectFavorites = (favoritesOnly: boolean) => {
+    setFilters(current => ({ ...current, favoritesOnly }));
+    setSelectedRecipeId(null);
+  };
+
+  const updateFilters = (updates: Partial<RecipeFilters>) => {
+    setFilters(current => ({ ...current, ...updates }));
+  };
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
@@ -67,12 +87,7 @@ function App() {
     setFormOpen(false);
     setEditingRecipe(null);
   };
-  const filteredRecipes = useFilteredRecipes(recipes, {
-    query,
-    activeCategory,
-    favoritesOnly,
-    sortBy,
-  });
+  const filteredRecipes = useFilteredRecipes(recipes, filters);
 
   const openAddForm = () => {
     if (!admin) return;
@@ -105,11 +120,9 @@ function App() {
     <div className="app-shell">
       <Header
         openAddForm={openAddForm}
-        setSelectedRecipeId={setSelectedRecipeId}
-        setActiveCategory={setActiveCategory}
-        setFavoritesOnly={setFavoritesOnly}
-        setQuery={setQuery}
-        favoritesOnly={favoritesOnly}
+        onReset={resetRecipeView}
+        onSelectFavorites={selectFavorites}
+        favoritesOnly={filters.favoritesOnly}
         authLoading={loading}
         isAdmin={admin}
         onLogout={handleLogout}
@@ -118,19 +131,11 @@ function App() {
         <HeroSection />
         <RecipesCollection
           filteredRecipes={filteredRecipes}
-          query={query}
-          setQuery={setQuery}
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          favoritesOnly={favoritesOnly}
-          setFavoritesOnly={setFavoritesOnly}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-          mobileFiltersOpen={mobileFiltersOpen}
-          setMobileFiltersOpen={setMobileFiltersOpen}
-          toggleFavorite={toggleFavorite}
-          openAddForm={openAddForm}
-          setSelectedRecipeId={setSelectedRecipeId}
+          filters={filters}
+          onFiltersChange={updateFilters}
+          onToggleFavorite={toggleFavorite}
+          onAddRecipe={openAddForm}
+          onRecipeSelect={setSelectedRecipeId}
           isAdmin={admin}
         />
 

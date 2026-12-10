@@ -1,5 +1,5 @@
-import React from 'react';
-import type { Recipe, SortOption } from '../../types';
+import { useState } from 'react';
+import type { Recipe, RecipeFilters, SortOption } from '../../types';
 import { recipeCategories } from '../../utils/constants';
 import { RecipeCard } from '../RecipeCard/RecipeCard';
 import { ArrowUpRight, Bookmark, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
@@ -7,39 +7,44 @@ import './RecipeCollection.css';
 
 interface Props {
   filteredRecipes: Recipe[];
-  query: string;
-  setQuery: (value: string) => void;
-  activeCategory: string;
-  setActiveCategory: (value: string) => void;
-  favoritesOnly: boolean;
-  setFavoritesOnly: (value: boolean) => void;
-  sortBy: SortOption;
-  setSortBy: (value: SortOption) => void;
-  mobileFiltersOpen: boolean;
-  setMobileFiltersOpen: (value: boolean) => void;
-  toggleFavorite: (recipeId: string) => void;
-  openAddForm: () => void;
-  setSelectedRecipeId: (recipeId: string | null) => void;
+  filters: RecipeFilters;
+  onFiltersChange: (updates: Partial<RecipeFilters>) => void;
+  onToggleFavorite: (recipeId: string) => void;
+  onAddRecipe: () => void;
+  onRecipeSelect: (recipeId: string) => void;
   isAdmin: boolean;
 }
 
-export const RecipesCollection: React.FC<Props> = ({
+export const RecipesCollection = ({
   filteredRecipes,
-  query,
-  setQuery,
-  activeCategory,
-  setActiveCategory,
-  favoritesOnly,
-  setFavoritesOnly,
-  sortBy,
-  setSortBy,
-  mobileFiltersOpen,
-  setMobileFiltersOpen,
-  toggleFavorite,
-  openAddForm,
-  setSelectedRecipeId,
+  filters,
+  onFiltersChange,
+  onToggleFavorite,
+  onAddRecipe,
+  onRecipeSelect,
   isAdmin,
-}) => {
+}: Props) => {
+  const { query, activeCategory, favoritesOnly, sortBy } = filters;
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const hasActiveFilters = Boolean(query) || activeCategory !== 'All recipes' || favoritesOnly;
+
+  const clearFilters = () => {
+    onFiltersChange({
+      query: '',
+      activeCategory: 'All recipes',
+      favoritesOnly: false,
+    });
+  };
+
+  const handleEmptyStateAction = () => {
+    if (hasActiveFilters) {
+      clearFilters();
+      return;
+    }
+
+    onAddRecipe();
+  };
+
   return (
     <section className="collection-section" id="recipe-collection">
       <div className="section-heading">
@@ -67,14 +72,15 @@ export const RecipesCollection: React.FC<Props> = ({
           <Search size={18} />
           <input
             value={query}
-            onChange={event => setQuery(event.target.value)}
+            onChange={event => onFiltersChange({ query: event.target.value })}
             placeholder="Ieškoti recepto ar ingrediento…"
             aria-label="Ieškoti receptų"
           />
           {query && (
             <button
               className="clear-search"
-              onClick={() => setQuery('')}
+              type="button"
+              onClick={() => onFiltersChange({ query: '' })}
               aria-label="Išvalyti paiešką"
             >
               <X size={16} />
@@ -83,7 +89,10 @@ export const RecipesCollection: React.FC<Props> = ({
         </div>
         <button
           className={`filter-toggle ${mobileFiltersOpen ? 'is-open' : ''}`}
-          onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+          type="button"
+          aria-expanded={mobileFiltersOpen}
+          aria-controls="recipe-category-list"
+          onClick={() => setMobileFiltersOpen(isOpen => !isOpen)}
         >
           <SlidersHorizontal size={16} /> Filtrai
         </button>
@@ -91,7 +100,7 @@ export const RecipesCollection: React.FC<Props> = ({
           <span>Rikiuoti</span>
           <select
             value={sortBy}
-            onChange={event => setSortBy(event.target.value as SortOption)}
+            onChange={event => onFiltersChange({ sortBy: event.target.value as SortOption })}
             aria-label="Rikiuoti receptus"
           >
             <option value="newest">Naujausi</option>
@@ -103,14 +112,18 @@ export const RecipesCollection: React.FC<Props> = ({
 
       <div
         className={`category-list ${mobileFiltersOpen ? 'show-mobile' : ''}`}
+        id="recipe-category-list"
         aria-label="Filtruoti pagal kategoriją"
+        role="group"
       >
         {recipeCategories.map(({ value, label }) => (
           <button
             key={value}
             className={`category-button ${activeCategory === value ? 'selected' : ''}`}
+            type="button"
+            aria-pressed={activeCategory === value}
             onClick={() => {
-              setActiveCategory(value);
+              onFiltersChange({ activeCategory: value });
               setMobileFiltersOpen(false);
             }}
           >
@@ -119,18 +132,19 @@ export const RecipesCollection: React.FC<Props> = ({
         ))}
       </div>
 
-      {filteredRecipes?.length > 0 ? (
+      {filteredRecipes.length > 0 ? (
         <div className="recipe-grid">
           {filteredRecipes.map(recipe => (
             <RecipeCard
               key={recipe.id}
               recipe={recipe}
-              onOpen={item => setSelectedRecipeId(item.id)}
-              onToggleFavorite={toggleFavorite}
+              onOpen={item => onRecipeSelect(item.id)}
+              onToggleFavorite={onToggleFavorite}
+              isAdmin={isAdmin}
             />
           ))}
           {isAdmin && (
-            <button className="add-card" onClick={openAddForm}>
+            <button className="add-card" type="button" onClick={onAddRecipe}>
               <span className="add-card-icon">
                 <Plus size={24} />
               </span>
@@ -152,21 +166,8 @@ export const RecipesCollection: React.FC<Props> = ({
           </span>
           <h3>Kol kas čia dar nieko nėra.</h3>
           <p>Pabandykite kitą paiešką arba pridėkite receptą į savo kolekciją.</p>
-          <button
-            className="button button-primary"
-            onClick={
-              query || activeCategory !== 'All recipes' || favoritesOnly
-                ? () => {
-                    setQuery('');
-                    setActiveCategory('All recipes');
-                    setFavoritesOnly(false);
-                  }
-                : openAddForm
-            }
-          >
-            {query || activeCategory !== 'All recipes' || favoritesOnly
-              ? 'Išvalyti filtrus'
-              : 'Pridėti pirmą receptą'}
+          <button className="button button-primary" type="button" onClick={handleEmptyStateAction}>
+            {hasActiveFilters ? 'Išvalyti filtrus' : 'Pridėti pirmą receptą'}
           </button>
         </div>
       )}
