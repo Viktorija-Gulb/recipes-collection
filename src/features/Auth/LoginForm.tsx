@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../../config/supabase';
 import './LoginForm.css';
@@ -13,7 +13,7 @@ export const LoginForm = ({ onClose }: LoginFormProps) => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setLoading(true);
