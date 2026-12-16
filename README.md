@@ -1,75 +1,53 @@
-# React + TypeScript + Vite
+# Recipes Collection
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## About the site
 
-Currently, two official plugins are available:
+I'm a frontend developer and also a mum of two boys, so I’m always thinking about what to cook next. I created this website to collect our family’s favourite recipes in one place, making it easier to find inspiration and revisit the meals we love. Each recipe can include ingredients, instructions, cooking time, servings, and a photo.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The collection can be searched, filtered by category, sorted, and browsed by favourites. It’s a personal, growing cookbook made for everyday family life.
 
-## React Compiler
+## Technical overview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Recipes Collection is a responsive single-page web application built with **React 19**, **TypeScript**, and **Vite**. The interface is organized into reusable components for browsing recipes, viewing recipe details, and managing recipe forms.
 
-## Expanding the ESLint configuration
+**Supabase** provides the backend:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- PostgreSQL stores recipe data.
+- Supabase Auth handles password-based sign-in.
+- Supabase Storage stores recipe images. Images are validated and resized before upload.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+**TanStack Query** manages recipe fetching and mutations, including adding, editing, deleting, and favouriting recipes. Recipe search, category filters, and sorting are handled in the client. Administrative recipe management is available to the configured admin user.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Tech stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- React, TypeScript, and Vite
+- Supabase (database, authentication, and image storage)
+- TanStack Query
+- Lucide React icons
+- ESLint, Prettier, and Stylelint
 
-```
+## Run locally
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+1. Install dependencies:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+   ```sh
+   npm install
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+2. Add the following values to a local `.env.local` file:
 
-```
+   ```env
+   VITE_SUPABASE_URL=your-supabase-project-url
+   VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+   VITE_ADMIN_USER_ID=your-admin-user-id
+   ```
+
+   Configure the Supabase project with the recipe data and `recipe-images` storage used by the app.
+
+3. Start the development server:
+
+   ```sh
+   npm run dev
+   ```
+
+To create a production build, run `npm run build`.
