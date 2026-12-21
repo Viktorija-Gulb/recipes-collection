@@ -39,12 +39,33 @@ Recipes Collection is a responsive single-page web application built with **Reac
    ```env
    VITE_SUPABASE_URL=your-supabase-project-url
    VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
-   VITE_ADMIN_USER_ID=your-admin-user-id
    ```
 
-   Configure the Supabase project with the recipe data and `recipe-images` storage used by the app.
+3. Run the SQL migration in `supabase/migrations` against your Supabase project (for example, in the
+   Supabase SQL Editor). It adds recipe visibility, makes existing recipes public by default, and
+   adds row-level security policies. Configure the `recipe-images` storage bucket used by the app.
 
-3. Start the development server:
+4. Give the admin account the trusted `app_metadata` claim `"role": "admin"`:
+
+   - In the Supabase Dashboard, open **Authentication → Users** and copy the admin account's user ID.
+   - Add the following values to your local `.env.local` file. `SUPABASE_URL` may be omitted if you
+     already have `VITE_SUPABASE_URL` set.
+
+     ```env
+     SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+     ADMIN_USER_ID=your-admin-user-id
+     ```
+
+     Keep the service-role key on the server only; never give it a `VITE_` prefix or use it in
+     browser code.
+
+   - From the project root, run `node --env-file=.env.local scripts/set-admin-role.mjs`. The script
+     uses the Supabase Admin API and preserves the user's existing `app_metadata`. Do not set the
+     role in user-editable `user_metadata`.
+
+   - Sign out of the website and sign back in to refresh the session with the updated role.
+
+5. Start the development server:
 
    ```sh
    npm run dev

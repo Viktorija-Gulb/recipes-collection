@@ -20,7 +20,6 @@ import { supabase } from './config/supabase';
 import { useAuth } from './features/Auth/useAuth';
 
 function App() {
-  const { recipes } = useGetRecipes();
   const [filters, setFilters] = useState<RecipeFilters>({
     query: '',
     activeCategory: 'All recipes',
@@ -32,7 +31,8 @@ function App() {
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
 
   const { user, loading } = useAuth();
-  const admin = isAdmin(user?.id);
+  const admin = isAdmin(user);
+  const { recipes } = useGetRecipes(admin, !loading);
 
   const resetRecipeView = () => {
     setSelectedRecipeId(null);

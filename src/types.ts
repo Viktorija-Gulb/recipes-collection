@@ -9,6 +9,7 @@ export interface Recipe {
   ingredients: string[];
   instructions: string[];
   favorite: boolean;
+  is_public: boolean;
   created_at?: number;
 }
 

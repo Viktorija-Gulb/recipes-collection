@@ -72,6 +72,21 @@ export const RecipeForm = ({ initialRecipe, onSave, onClose }: RecipeFormProps) 
               rows={2}
             />
           </label>
+          <div className="visibility-field">
+            <label className="visibility-option" htmlFor="recipe-public">
+              <input
+                id="recipe-public"
+                type="checkbox"
+                checked={form.is_public}
+                onChange={event => updateField('is_public', event.target.checked)}
+              />
+              <span>Viešas receptas</span>
+            </label>
+            <span className="field-hint">
+              Viešus receptus gali matyti visi. Išjungus šį pasirinkimą, receptą matys tik
+              administratorius.
+            </span>
+          </div>
           <div className="form-row">
             <label>
               Kategorija

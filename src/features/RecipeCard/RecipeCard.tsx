@@ -26,6 +26,9 @@ export const RecipeCard = ({ recipe, onOpen, onToggleFavorite, isAdmin }: Recipe
           loading="lazy"
           decoding="async"
         />
+        {isAdmin && !recipe.is_public && (
+          <span className="visibility-tag">Tik administratoriui</span>
+        )}
         <span className="category-tag">{getCategoryLabel(recipe.category)}</span>
       </button>
       {isAdmin && (

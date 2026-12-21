@@ -1,11 +1,14 @@
 import { supabase } from '../config/supabase';
 import type { RecipeInput } from '../types';
 
-export const getRecipes = async () => {
-  const { data, error } = await supabase
-    .from('recipes')
-    .select('*')
-    .order('created_at', { ascending: false });
+export const getRecipes = async (isAdmin: boolean) => {
+  let query = supabase.from('recipes').select('*').order('created_at', { ascending: false });
+
+  if (!isAdmin) {
+    query = query.eq('is_public', true);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw error;
@@ -25,6 +28,7 @@ export const uploadRecipe = async (recipe: RecipeInput, recipeId?: string) => {
     servings: recipe.servings,
     image_url: recipe.image_url,
     favorite: recipe.favorite,
+    is_public: recipe.is_public,
   };
 
   if (recipeId) {
