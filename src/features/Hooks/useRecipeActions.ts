@@ -9,10 +9,11 @@ import type { RecipeInput } from '../../types';
 
 export const recipesQueryKey = ['recipes'] as const;
 
-export const useGetRecipes = () => {
+export const useGetRecipes = (isAdmin: boolean, enabled = true) => {
   const query = useQuery({
-    queryKey: recipesQueryKey,
-    queryFn: getRecipes,
+    queryKey: [...recipesQueryKey, isAdmin ? 'admin' : 'public'],
+    queryFn: () => getRecipes(isAdmin),
+    enabled,
   });
 
   return {

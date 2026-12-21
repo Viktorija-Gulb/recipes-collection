@@ -10,7 +10,7 @@ type RecipeFormState = Omit<Recipe, 'id' | 'created_at' | 'cooking_time' | 'serv
 
 type RecipeListField = 'ingredients' | 'instructions';
 type EditableField =
-  'title' | 'description' | 'category' | 'cooking_time' | 'servings' | 'image_url';
+  'title' | 'description' | 'category' | 'cooking_time' | 'servings' | 'image_url' | 'is_public';
 
 type UseRecipeFormOptions = {
   initialRecipe: Recipe | null;
@@ -30,6 +30,7 @@ const createInitialForm = (recipe: Recipe | null): RecipeFormState =>
         ingredients: [''],
         instructions: [''],
         favorite: false,
+        is_public: true,
       };
 
 const useRecipeForm = ({ initialRecipe, onSave }: UseRecipeFormOptions) => {
@@ -118,6 +119,7 @@ const useRecipeForm = ({ initialRecipe, onSave }: UseRecipeFormOptions) => {
         ingredients: form.ingredients.map(item => item.trim()).filter(Boolean),
         instructions: form.instructions.map(item => item.trim()).filter(Boolean),
         favorite: form.favorite,
+        is_public: form.is_public,
       });
     } catch (error) {
       setFormError(

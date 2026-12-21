@@ -40,6 +40,19 @@
   border-radius: 3px;
 }
 
+.visibility-tag {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 7px 10px;
+  background: var(--terracotta);
+  color: var(--paper);
+  font-size: var(--font-size-xxs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+}
+
 .favorite-button {
   position: absolute;
   top: 12px;
@@ -129,6 +142,12 @@
 
   .category-tag {
     bottom: 8px;
+    left: 8px;
+    padding: 6px 7px;
+  }
+
+  .visibility-tag {
+    top: 8px;
     left: 8px;
     padding: 6px 7px;
   }

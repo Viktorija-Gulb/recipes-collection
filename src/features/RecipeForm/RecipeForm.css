@@ -72,6 +72,29 @@
   line-height: 1.6;
 }
 
+.visibility-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid #e0e4dc;
+  border-radius: 4px;
+}
+
+.recipe-form .visibility-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.visibility-option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--olive);
+}
+
 .list-fieldset {
   min-width: 0;
   margin: 0;
