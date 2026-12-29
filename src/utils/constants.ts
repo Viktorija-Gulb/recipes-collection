@@ -5,6 +5,7 @@ export const recipeCategories = [
   { value: 'Dinner', label: 'Vakarienė' },
   { value: 'Dessert', label: 'Desertai' },
   { value: 'Snacks', label: 'Užkandžiai' },
+  { value: 'Bread', label: 'Duona' },
 ];
 
 const categoryLabels = new Map(recipeCategories.map(({ value, label }) => [value, label]));
